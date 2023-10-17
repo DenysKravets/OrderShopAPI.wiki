@@ -19,12 +19,21 @@
 
 * **Data Params**
 
-  Null
+  **Structure:** `{
+				"name": string,
+				"quantity": integer,
+				"price": float
+			}` <br />
+  **Example:** `{
+				"name": "keyboard",
+				"quantity": 10,
+				"price": 1.4
+			}`
 
 * **Success Response:**
 
   * **Code:** 200 <br />
-    **Structure** `{
+    **Structure:** `{
 				"name": string,
 				"quantity": integer,
 				"price": float
@@ -37,64 +46,193 @@
  
 * **Error Response:**
 
-  Null
+  * **Code:** 400 BAD_REQUEST <br />
+    **Structure:** `{
+					"timestamp": string format("yyyy-MM-dd hh:mm:ss.SSS"),
+					"code": integer,
+					"status": string,
+					"message": string
+				}` <br />
+    **Example:** `{
+					"timestamp": "2023-10-17 02:10:16.364",
+					"code": 400,
+					"status": "BAD_REQUEST",
+					"message": "Incorrect authentication key."
+				}`
 
-**Title**
+**Get All Products**
 ----
-  <_Additional information about your API call. Try to use verbs that match both request type (fetching vs modifying) and plurality (one vs multiple)._>
+  This methods allows manager / user to retrieve product information and make their order based on this information.
 
 * **URL**
 
-  <_The URL Structure (path only, no root url)_>
+  /api/allProducts
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+  
+  None
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+  
+  
+
+  * **Code:** 200 <br />
+    **Structure:** `[
+				{
+					"id": string,
+					"name": string,
+					"quantity": integer,
+					"price": float
+				}
+			]` <br />
+    **Example:** `[
+				{
+					"id": "ff685ec1-2ba8-4702-b766-4ffeed53e66d",
+					"name": "keyboard",
+					"quantity": 10,
+					"price": 29.99
+				},
+				{
+					"id": "4765ee1b-7456-4704-b666-cfe8985877e0",
+					"name": "house_lamp",
+					"quantity": 23,
+					"price": 49.99
+				}
+			]`
+ 
+* **Error Response:**
+
+  None
+
+**Place Order**
+---
+This method allows user to place and order for a quantity of products based on id aquired from allProducts method.
+It returns payment information that has to be paid using doPayment method, if not payed in 10 minutes order expires.
+
+* **URL**
+
+  /api/placeOrder
 
 * **Method:**
   
   <_The request type_>
 
-  `GET` | `POST` | `DELETE` | `PUT`
+  `POST`
   
 *  **URL Params**
 
-   <_If URL params exist, specify them in accordance with name mentioned in URL section. Separate into optional and required. Document data constraints._> 
-
-   **Required:**
- 
-   `id=[integer]`
-
-   **Optional:**
- 
-   `photo_id=[alphanumeric]`
+  None
 
 * **Data Params**
 
-  <_If making a post request, what should the body payload look like? URL Params rules apply here too._>
+  **Structure:** `{
+			"productId": string,
+			"quantity": integer
+		}` <br />
+  **Example:** `{
+			"productId": "ff685ec1-2ba8-4702-b766-4ffeed53e66d",
+			"quantity": 1
+		}`
 
 * **Success Response:**
-  
-  <_What should the status code be on success and is there any returned data? This is useful when people need to to know what their callbacks should expect!_>
 
   * **Code:** 200 <br />
-    **Content:** `{ id : 12 }`
+    **Structure:** `{
+				"paymentId": string
+			}` <br />
+    **Example:** `{
+				"paymentId": "b1f4ef0b-48fe-47f8-ac71-caf0f5a04b6e"
+			}`
  
 * **Error Response:**
 
-  <_Most endpoints will have many ways they can fail. From unauthorized access, to wrongful parameters etc. All of those should be liste d here. It might seem repetitive,
-  but it helps prevent assumptions from being made where they should be._>
-
-  * **Code:** 401 UNAUTHORIZED <br />
-    **Content:** `{ error : "Log in" }`
+  * **Code:** 400 BAD_REQUEST <br />
+    **Structure:** `{
+					"timestamp": string format("yyyy-MM-dd hh:mm:ss.SSS"),
+					"code": int,
+					"status": string,
+					"message": string
+				}` <br />
+    **Example:** `{
+					"timestamp": "2023-10-17 08:51:37.558",
+					"code": 400,
+					"status": "BAD_REQUEST",
+					"message": "Not enough product quantity."
+				}`
 
   OR
 
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
+  * **Code:** 400 BAD_REQUEST <br />
+    **Structure:** `{
+					"timestamp": string format("yyyy-MM-dd hh:mm:ss.SSS"),
+					"code": int,
+					"status": string,
+					"message": string
+				}` <br />
+    **Example:** `{
+					"timestamp": "2023-10-17 08:51:37.558",
+					"code": 400,
+					"status": "BAD_REQUEST",
+					"message": "Specified product doesn't exist."
+				}`
 
-* **Sample Call:**
 
-  <_Just a sample call to your endpoint in a runnable format ($.ajax call or a curl request) - this makes life easier and more predictable._> 
+**Do Payment**
+----
+  This method allows user to pay for order, thus placing it into order queue.
 
-* **Notes:**
+* **URL**
 
-  <_This is where all uncertainties, commentary, discussion etc. can go. I recommend timestamping and identifying oneself when leaving comments here._> 
+  /api/doPayment
+
+* **Method:**
+
+  `POST`
+  
+*  **URL Params**
+
+   None
+
+* **Data Params**
+
+  **Structure:** `{
+			"paymentId": string,
+			"paymentInfo": string
+		}` <br />
+  **Example:** `{
+			"paymentId": "4765ee1b-7456-4704-b666-cfe8985877e0",
+			"paymentInfo": "217671136712367"
+		}`
+
+* **Success Response:**
+
+  * **Code:** 200 <br />
+    **Content:** Empty
+ 
+* **Error Response:**
+
+  * **Code:** 400 BAD_REQUEST <br />
+    **Structure:** `{
+				"timestamp": string format("yyyy-MM-dd hh:mm:ss.SSS"),
+				"code": integer,
+				"status": string,
+				"message": string
+			}` <br />
+    **Example:** `example
+			{
+				"timestamp": "2023-10-17 08:57:43.073",
+				"code": 400,
+				"status": "BAD_REQUEST",
+				"message": "Payment credentials incorrect or expired."
+			}` <br />
+
 
 
