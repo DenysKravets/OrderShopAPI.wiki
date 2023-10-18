@@ -122,8 +122,6 @@ It returns payment information that has to be paid using doPayment method, if no
   /api/placeOrder
 
 * **Method:**
-  
-  <_The request type_>
 
   `POST`
   
